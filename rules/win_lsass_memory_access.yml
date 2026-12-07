@@ -1,0 +1,35 @@
+title: Suspicious Access to LSASS Process Memory
+id: fb80dbf5-4499-4156-bb71-7609491fb69e
+status: test
+description: Detects a process opening LSASS with memory-read access rights typical of credential dumping, observed through Sysmon process-access events (Event ID 10). Reading LSASS memory is the core of pass-the-hash and ticket extraction tooling; only a small set of system and security processes ever need this access.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Sagar Dahiya
+date: 2026/12/01
+tags:
+    - attack.credential_access
+    - attack.t1003.001
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|contains:
+            - '0x1010'
+            - '0x1410'
+            - '0x1438'
+            - '0x143a'
+            - '0x1fffff'
+    filter_system_and_security:
+        SourceImage|endswith:
+            - '\MsMpEng.exe'
+            - '\csrss.exe'
+            - '\wininit.exe'
+            - '\services.exe'
+            - '\lsass.exe'
+            - '\smss.exe'
+    condition: selection and not filter_system_and_security
+falsepositives:
+    - Some EDR/AV products and backup agents open LSASS with read rights; baseline the security stack per environment and alert on anything outside it, especially processes running from user-writable paths
+level: critical
