@@ -1,0 +1,27 @@
+title: Local User Account Created via Net Command
+id: af065858-a878-43d1-91c7-5664ebe0b0c2
+status: test
+description: Detects a local user account being created with net.exe or net1.exe using the /add switch. Attackers create their own accounts for durable access that survives password resets of compromised accounts; outside of provisioning scripts this is uncommon on workstations.
+references:
+    - https://attack.mitre.org/techniques/T1136/001/
+author: Sagar Dahiya
+date: 2026/12/01
+tags:
+    - attack.persistence
+    - attack.t1136.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_image:
+        Image|endswith:
+            - '\net.exe'
+            - '\net1.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - ' user '
+            - ' /add'
+    condition: selection_image and selection_cli
+falsepositives:
+    - Helpdesk provisioning and imaging scripts; correlate with a matching Security event 4720 and check whether the creating account is an expected administrator
+level: medium

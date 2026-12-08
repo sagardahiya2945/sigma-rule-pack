@@ -1,0 +1,32 @@
+title: Registry Run Key Persistence
+id: fcdc3a4b-0f4e-44b5-b1c5-8ca16aa38580
+status: test
+description: Detects values being set under the Windows Run and RunOnce registry keys via Sysmon registry events. These keys execute their payload at every user logon and are one of the most abused user-level persistence locations.
+references:
+    - https://attack.mitre.org/techniques/T1547/001/
+author: Sagar Dahiya
+date: 2026/12/01
+tags:
+    - attack.persistence
+    - attack.t1547.001
+logsource:
+    category: registry_event
+    product: windows
+detection:
+    selection:
+        EventType: SetValue
+        TargetObject|contains:
+            - '\Microsoft\Windows\CurrentVersion\Run'
+            - '\Microsoft\Windows\CurrentVersion\RunOnce'
+            - '\Microsoft\Windows\CurrentVersion\RunServices'
+            - '\Microsoft\Windows\CurrentVersion\Policies\Explorer\Run'
+    filter_mainstream_software:
+        Image|endswith:
+            - '\OneDrive.exe'
+            - '\Teams.exe'
+            - '\ms-teams.exe'
+            - '\Spotify.exe'
+    condition: selection and not filter_mainstream_software
+falsepositives:
+    - Many legitimate applications register autostart entries on install or update; the filter covers common consumer software, but new entries pointing at user-writable paths (AppData, Temp, ProgramData) should always be reviewed
+level: medium
