@@ -1,0 +1,28 @@
+title: Service Created on Remote Host via Sc.exe
+id: 9cd6aac9-f428-4d1e-bd1c-2edc198c62c6
+status: test
+description: Detects sc.exe creating a service on a remote machine, identified by the UNC host argument (\\TARGET) together with the create verb. Creating a service remotely is a reliable lateral-movement primitive - the Service Control Manager runs the supplied binary as SYSTEM on the target.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+    - https://attack.mitre.org/techniques/T1569/002/
+author: Sagar Dahiya
+date: 2026/12/01
+tags:
+    - attack.lateral_movement
+    - attack.execution
+    - attack.t1021.002
+    - attack.t1569.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_image:
+        Image|endswith: '\sc.exe'
+    selection_create:
+        CommandLine|contains: ' create '
+    selection_remote:
+        CommandLine|contains: '\\'
+    condition: selection_image and selection_create and selection_remote
+falsepositives:
+    - Centralised software deployment and remote administration from jump hosts; scope the rule to exclude approved management servers, and review the binPath value of any new service
+level: high

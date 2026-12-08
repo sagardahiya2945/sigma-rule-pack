@@ -1,0 +1,29 @@
+title: PsExec Remote Execution Tool Activity
+id: 7107156c-6e85-4ba3-a5c3-085e05f18e14
+status: test
+description: Detects execution of PsExec and its common clones, or the PSEXESVC service binary that PsExec drops on the target host. PsExec is the most widely abused legitimate tool for lateral movement because it gives an interactive shell over SMB admin shares.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+author: Sagar Dahiya
+date: 2026/12/01
+tags:
+    - attack.lateral_movement
+    - attack.execution
+    - attack.t1021.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_tool:
+        Image|endswith:
+            - '\psexec.exe'
+            - '\psexec64.exe'
+            - '\paexec.exe'
+            - '\remcom.exe'
+            - '\csexec.exe'
+    selection_service_binary:
+        Image|contains: 'PSEXESVC'
+    condition: selection_tool or selection_service_binary
+falsepositives:
+    - IT administration and software deployment in environments that still sanction PsExec; where it is approved, restrict the rule by source host and administrator account, and treat any use from a workstation-to-workstation path as hostile
+level: high
