@@ -1,0 +1,31 @@
+title: BITS Abuse for Remote File Download
+id: 3ef363cf-001f-4d3e-a386-dd3c21645db9
+status: test
+description: Detects the Background Intelligent Transfer Service being used to download files, either through bitsadmin.exe transfer switches or the Start-BitsTransfer PowerShell cmdlet. BITS jobs blend in with Windows Update traffic, retry silently and survive reboots, which makes them attractive for stealthy payload delivery.
+references:
+    - https://attack.mitre.org/techniques/T1197/
+author: Sagar Dahiya
+date: 2026/12/01
+tags:
+    - attack.defense_evasion
+    - attack.persistence
+    - attack.t1197
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_bitsadmin:
+        Image|endswith: '\bitsadmin.exe'
+        CommandLine|contains:
+            - '/transfer'
+            - '/addfile'
+            - '/create'
+    selection_powershell:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains: 'Start-BitsTransfer'
+    condition: selection_bitsadmin or selection_powershell
+falsepositives:
+    - Windows Update, Office and some updaters use BITS internally but do not spawn bitsadmin.exe interactively; administrator scripts using Start-BitsTransfer are the main benign source - check the source URL
+level: medium
