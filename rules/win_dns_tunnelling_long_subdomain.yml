@@ -1,0 +1,23 @@
+title: Possible DNS Tunnelling - Long Encoded Subdomain Queries
+id: 9a431018-5e42-4742-97f3-fc3415716ed4
+status: test
+description: Detects DNS queries whose first label is a very long run of Base64/Base32-style characters. DNS tunnelling and DNS-based C2 encode commands and stolen data into subdomain labels, which produces query names far longer and more random-looking than anything legitimate services generate.
+references:
+    - https://attack.mitre.org/techniques/T1071/004/
+    - https://attack.mitre.org/techniques/T1048/003/
+author: Sagar Dahiya
+date: 2026/12/01
+tags:
+    - attack.command_and_control
+    - attack.exfiltration
+    - attack.t1071.004
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection:
+        QueryName|re: '^[A-Za-z0-9+/=_-]{40,}\.'
+    condition: selection
+falsepositives:
+    - Some security products (DNS-filtering and AV cloud lookups) encode hashes or telemetry into long subdomains; baseline the queried parent domains - tunnelling shows one parent domain receiving many unique long labels from a single host
+level: medium

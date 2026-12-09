@@ -1,0 +1,39 @@
+title: Suspicious System and Domain Discovery Commands
+id: 423f253c-7917-428c-aa92-4a2b6ab3604e
+status: test
+description: Detects enumeration utilities commonly run by hand in the first minutes after a compromise - whoami, nltest domain-trust queries, session listing, and net.exe used against the domain. Individually noisy, these become meaningful when they appear together or from an unusual parent process.
+references:
+    - https://attack.mitre.org/techniques/T1018/
+    - https://attack.mitre.org/techniques/T1087/002/
+    - https://attack.mitre.org/techniques/T1033/
+author: Sagar Dahiya
+date: 2026/12/01
+tags:
+    - attack.discovery
+    - attack.t1018
+    - attack.t1087.002
+    - attack.t1033
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_utilities:
+        Image|endswith:
+            - '\whoami.exe'
+            - '\nltest.exe'
+            - '\qwinsta.exe'
+            - '\quser.exe'
+    selection_net:
+        Image|endswith:
+            - '\net.exe'
+            - '\net1.exe'
+        CommandLine|contains:
+            - ' /domain'
+            - ' domain_trusts'
+            - ' domain admins'
+            - ' localgroup administrators'
+            - ' group '
+    condition: selection_utilities or selection_net
+falsepositives:
+    - Administrators and inventory tools run these commands routinely; use this rule as a correlation and hunting signal (burst of hits, unusual user or parent process) rather than a standalone incident trigger
+level: low
